@@ -65,12 +65,8 @@ namespace WinCompose
             }
             else if (msg == (int)WM.SETTINGCHANGE)
             {
-                // Windows broadcasts this to every top-level window with
-                // “ImmersiveColorSet” in lParam when the user switches between
-                // the light and dark app theme. This window is the one that is
-                // up for the life of the process and already has a hook, so it
-                // is where we hear about it. Deliberately not marked handled:
-                // the message is a broadcast and none of it is ours.
+                // Broadcast with “ImmersiveColorSet” on a light/dark app theme
+                // switch. Not marked handled: it is a broadcast.
                 if (IsImmersiveColorSet(lParam))
                     SystemThemeEvent?.Invoke();
             }

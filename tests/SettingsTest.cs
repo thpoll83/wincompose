@@ -17,30 +17,16 @@ namespace WinCompose
     [TestClass]
     public class SettingsTest
     {
-        // Reloading the rules must publish a NEW tree, not empty and refill the
-        // one lookups are already using.
-        //
-        // This asserts the mechanism rather than the symptom, deliberately. The
-        // symptom is a race -- a lookup on the keyboard hook thread landing
-        // inside a reload on the UI thread and finding a half-loaded tree -- and
-        // a test that tried to hit that window would be timing-dependent and
-        // would pass most of the time whether or not the bug was there. What is
-        // deterministic is the property that makes the race impossible: a
-        // published tree is never mutated, so a reader either sees all of the
-        // old one or all of the new one. That is what this pins.
-        //
-        // It fails against the previous implementation, which called
-        // SequenceTree.Clear() on the live tree and reloaded into it, so both
-        // calls returned the same instance.
+        // A reload must publish a NEW tree, not refill the live one, or the
+        // keyboard hook thread can see a half-loaded tree. Tests the property,
+        // not the race, because a race test would be timing-dependent.
         [TestMethod]
         public void TestReloadPublishesANewTreeRatherThanEmptyingTheOldOne()
         {
             Settings.LoadSequences();
             var first = Settings.GetSequenceList();
 
-            // Guard against the assertions below passing over an empty tree: the
-            // rule sets are embedded resources of the wincompose assembly, so
-            // they load here even though the on-disk rule files do not.
+            // The rules are embedded resources, so they load in tests.
             Assert.IsTrue(first.Count > 0,
                           "expected the embedded rule resources to load");
 
@@ -51,8 +37,6 @@ namespace WinCompose
                               "a reload must publish a new tree, so that a lookup "
                               + "already walking the old one keeps a consistent view");
 
-            // And the tree a reader was holding is still whole afterwards, rather
-            // than having been emptied under it.
             Assert.IsTrue(first.Count > 0,
                           "the previously published tree must not be mutated by a reload");
             Assert.AreEqual(first.Count, second.Count,

@@ -34,24 +34,15 @@ namespace WinCompose
     {
         public BaseWindow()
         {
-            // Ask for our own style by name. An implicit style matches the EXACT
-            // type, and nothing here IS a BaseWindow - they are SettingsWindow,
-            // SequenceWindow, AboutBox and KeySelector - so the Style keyed
-            // {x:Type BaseWindow} in StyleOverrides would never have been applied
-            // to any of them. This resolves it through the ordinary lookup chain
-            // instead, which ends at Application.Resources, and every subclass
-            // gets it.
+            // Needed: an implicit style matches the EXACT type, and every window
+            // is a subclass, so the {x:Type BaseWindow} style in StyleOverrides
+            // would never apply without this lookup.
             SetResourceReference(StyleProperty, typeof(BaseWindow));
 
             Closing += (o, e) => { Hide(); e.Cancel = true; };
 
-            // The APPLIED theme, not the setting. ThemeMode.ValueChanged fires
-            // only when the user picks a different entry, so a Windows theme
-            // switch — which resolves through the same Apply() without touching
-            // theme_mode — left an open window's content dark and its caption
-            // light. WPF-UI raises this from inside Apply(), so both routes hit
-            // it. Every window here is a cached singleton, so the subscription
-            // lives as long as the process and needs no matching removal.
+            // The APPLIED theme, not the setting: ThemeMode.ValueChanged misses a
+            // Windows theme switch. Windows are cached singletons, so no removal.
             ApplicationThemeManager.Changed += OnApplicationThemeChanged;
         }
 

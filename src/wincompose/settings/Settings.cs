@@ -299,8 +299,7 @@ namespace WinCompose
             tree.LoadFile(Path.Combine(Utils.UserDir, ".XCompose"));
             tree.LoadFile(Path.Combine(Utils.UserDir, ".XCompose.txt"));
 
-            // Publish last. Every read of m_sequences is a single field read, so
-            // this is the only point at which what a caller sees changes.
+            // Publish last: readers see the old tree or the new one, never a partial one.
             m_sequences = tree;
         }
 
@@ -323,9 +322,6 @@ namespace WinCompose
                 default: ApplicationThemeManager.ApplySystemTheme(); break;
             }
 
-            // Worth a real log line rather than the Debug.WriteLine this had:
-            // “it is still bright everywhere” is answered by the setting and
-            // the theme it resolved to, and nothing else was recorded anywhere.
             Logger.Info($"Theme: {(ThemeMode.Value == "" ? SYSTEM_THEME : ThemeMode.Value)} "
                       + $"resolved to {ApplicationThemeManager.GetAppTheme()}");
 
@@ -423,12 +419,8 @@ namespace WinCompose
 
         // Tree of all known sequences.
         //
-        // volatile because LoadSequences() publishes a tree it has just finished
-        // building: the write that stores the reference must not be reordered
-        // ahead of the writes that filled it, or a reader could be handed a tree
-        // whose contents it cannot see yet. x86 and x64 would not reorder those
-        // stores anyway, but Windows on ARM64 may, and volatile costs nothing
-        // measurable on a field read once per keystroke.
+        // volatile: LoadSequences() publishes a finished tree, and ARM64 may
+        // reorder the reference store ahead of the stores that filled it.
         private static volatile SequenceTree m_sequences = new SequenceTree();
 
         // FIXME: couldn't we accept any compose key?

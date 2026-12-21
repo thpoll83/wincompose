@@ -8,14 +8,8 @@ namespace WinCompose
     [TestClass]
     public class SequenceTreeTest
     {
-        // Unicode entry mode -- Compose u 0 0 5 7 space -> W -- used to live in
-        // SequenceTree, and this test used to ask an empty tree about it. It has
-        // since moved to Settings.IsValidGenericPrefix / GetGenericSequenceResult,
-        // so the test was asking the wrong object about a feature it no longer
-        // implements. Nothing noticed because nothing ran the test.
-        //
-        // The contract moved with it: a codepoint is now completed by a space or
-        // Enter rather than being complete on its own.
+        // Unicode entry (Compose u 0 0 5 7 space -> W) is in Settings. A
+        // codepoint is completed by a space or Enter.
 
         [TestMethod]
         public void TestUnicodeInputPrefixes()
@@ -84,8 +78,6 @@ namespace WinCompose
                            "\"" + keys + "\" should not produce a character");
         }
 
-        // A key sequence built one character at a time, the way the composer
-        // accumulates one.
         static KeySequence Chars(string keys)
         {
             var ret = new KeySequence();
@@ -95,17 +87,7 @@ namespace WinCompose
         }
 
         // A sequence may contain the colon key, and keys may follow it.
-        //
-        // Two separate defects had to be fixed for that to hold, and the second
-        // is why this test asserts the prefix does NOT resolve. First the <:>
-        // alternative had no trailing \s*, so the line did not match at all and
-        // was dropped silently. Fixing that alone made it match while ParseRule
-        // still read only the first capture of the repeated key group -- so the
-        // sequence was registered TRUNCATED at the colon, which is worse than
-        // being dropped: it binds the emoji to a short prefix that collides with
-        // other rules. In Emoji.txt all 260 colon rules collapsed onto two junk
-        // sequences (Compose f l a g, Compose flexed biceps) and every flag was
-        // unreachable -- 934 of 1192 emoji.
+        // See the note on m_r1 in SequenceTree.
         [TestMethod]
         public void TestColonKeyInSequence()
         {
@@ -123,9 +105,8 @@ namespace WinCompose
                 Assert.AreEqual("X", loaded.GetSequenceResult(Seq("a", ":", "b"), false));
                 Assert.AreEqual("Y", loaded.GetSequenceResult(Seq("c", ":"), false));
 
-                // The part before the colon must not be a sequence of its own.
-                // This is the assertion that fails when only the \s* half of the
-                // fix is present: the rule matches, but binds "X" to <a> alone.
+                // The part before the colon must not be a sequence of its own
+                // (fails if the rule is truncated at the colon).
                 Assert.AreEqual("", loaded.GetSequenceResult(Seq("a"), false));
                 Assert.AreEqual("", loaded.GetSequenceResult(Seq("c"), false));
             }

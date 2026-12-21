@@ -18,15 +18,12 @@ namespace WinCompose
         [TestMethod]
         public void TestVersionComparisonStopsAtTheFirstDifference()
         {
-            // The regression. The comparison must decide on the first
-            // component that differs; testing only for "less than" and
-            // carrying on let a later component overrule an earlier one, so a
-            // 0.10.0 install was offered 0.9.20 as an update.
+            // The first differing component decides; a later one must not
+            // overrule it (0.10.0 was offered 0.9.20).
             Assert.IsFalse(Updater.IsNewerVersion("0.10.0", "0.9.20"));
             Assert.IsFalse(Updater.IsNewerVersion("1.0.0", "0.9.99"));
 
-            // Same shape, and the one a beta would have hit: 1.2.3 sorts above
-            // 1.2.3beta1, so it must not be offered it.
+            // 1.2.3 sorts above 1.2.3beta1.
             Assert.IsFalse(Updater.IsNewerVersion("1.2.3", "1.2.3beta1"));
         }
 

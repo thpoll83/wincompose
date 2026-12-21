@@ -59,8 +59,7 @@ public static class MemoryReport
             Logger.Info($"Memory profiling: {ProfileSamples} samples, "
                       + $"one every {ProfileInterval.TotalSeconds:F0} s, each with a full collection.");
         m_clock.Start();
-        // One-shot, rescheduled from the callback, so the cadence can change
-        // without a second timer or a period-change race.
+        // One-shot, rescheduled from the callback, so the cadence can change.
         m_timer = new Timer(OnTick, null, NextDelay(), Timeout.InfiniteTimeSpan);
     }
 
@@ -81,7 +80,7 @@ public static class MemoryReport
         }
         catch (ObjectDisposedException)
         {
-            // Fini() won the race. Nothing to reschedule.
+            // Fini() ran first.
         }
     }
 
@@ -89,9 +88,7 @@ public static class MemoryReport
     {
         m_timer?.Dispose();
         m_timer = null;
-        // The one place a full collection is free: the app is going away, so
-        // the pause is invisible and the reading is the session's only honest
-        // answer to "how much of the heap was actually live".
+        // Full collection: the app is exiting, so the pause is not visible.
         Report("shutdown", collect: true);
     }
 
@@ -129,7 +126,7 @@ public static class MemoryReport
         }
         catch (Exception ex)
         {
-            // A diagnostic must never be the reason the app misbehaves.
+            // A diagnostic must never break the app.
             Logger.Warn(ex, "Could not read memory counters");
         }
     }
