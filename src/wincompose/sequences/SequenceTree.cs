@@ -69,23 +69,12 @@ public class SequenceTree : SequenceNode
     }
 
     private static Regex m_r0 = new Regex(@"^\s*include\s*""([^""]*)""");
-    // Two things are needed to read a sequence containing the colon key, and
-    // the first one alone is a trap.
-    //
-    // 1. The <:> alternative needs its own \s* just like its sibling, or the key
-    //    group cannot continue past a colon key and the line does not match at
-    //    all -- silently, since a non-match produces no log line.
-    //
-    // 2. The key group must be ONE capture. ParseRule reads Groups[1].Captures[0],
-    //    and for an ordinary rule that is the whole key list: <[^:]*> is greedy
-    //    and [^:] admits < and >, so it swallows "<Multi_key> <a> <b>" in a single
-    //    repetition. A <:> breaks that run, and the alternation then yields three
-    //    captures -- "<Multi_key> <a> ", "<:> ", "<b> " -- of which only the first
-    //    is read. The rule matches and registers a sequence TRUNCATED at the colon,
-    //    which is worse than not matching: all 260 colon rules in Emoji.txt collapse
-    //    onto two junk sequences (Compose f l a g, Compose flexed biceps), leaving
-    //    934 of 1192 emoji reachable and every flag unreachable. Hence the
-    //    non-capturing (?:...) inside one outer group.
+    // Colon-key sequences need both:
+    // 1. <:> has its own \s*, or a line with a colon key does not match (silently).
+    // 2. The key group is ONE capture: ParseRule reads only Groups[1].Captures[0].
+    //    With the alternation as the outer group, a <:> splits the keys into
+    //    several captures and the sequence is truncated at the colon (all 260
+    //    colon rules in Emoji.txt, every flag). Hence (?:...) inside one group.
     private static Regex m_r1 = new Regex(@"^\s*((?:<:>\s*|<[^:]*>\s*)*):\s*(""(\\""|\\.|[^""])*""|[A-Za-z0-9_]*)[^#]*#?\s*(.*)");
         //                                      ^^^^^^^^^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^ ^^^^^^^^^^^^^           ^^^^
         //                                              keys                    result 1         result 2             desc
@@ -129,9 +118,8 @@ public class SequenceTree : SequenceNode
             Key k = Key.FromKeySymOrChar(keysyms[i]);
             if (k == null)
             {
-                // Info, not a warning: the X.org rules reference keysyms with no
-                // Windows equivalent (dead keys, keypad keys), so this is the
-                // expected outcome for dozens of sequences on every start.
+                // Info: X.org rules use keysyms with no Windows equivalent, so
+                // this is expected. Logged once per key name.
                 if (m_invalid_keys.Add(keysyms[i]))
                     Logger.Info($"Unknown key name <{keysyms[i]}>, ignoring sequence");
                 return; // Unknown key name! Better bail out
@@ -287,8 +275,7 @@ public class SequenceNode
 
         // Check if the sequence exists in our tree
         SequenceNode subtree = GetSubtree(sequence, flags);
-        // Read the field once: Clear() can null it from the UI thread between
-        // the null check and the use. See the note on m_children below.
+        // Read the field once. See the note on m_children.
         var results = subtree?.m_results;
         if (results != null && results.Count > 0)
             return results[0].Result;

@@ -37,10 +37,8 @@ namespace WinCompose
             m_openlogfolder_command = new DelegateCommand(OnOpenLogFolderCommandExecuted);
             m_checkupdates_command = new DelegateCommand(OnCheckUpdatesCommandExecuted);
 
-            // Never unsubscribed, deliberately: the settings window is a cached
-            // singleton (NotificationIcon holds it and BaseWindow hides rather
-            // than closes), so these view models live as long as the process and
-            // there is nothing to leak into.
+            // Never unsubscribed: SettingsWindow and AboutBox are cached and hide
+            // instead of closing, so this view model lives as long as the process.
             Updater.Checked += OnUpdaterChecked;
         }
 
@@ -67,8 +65,7 @@ namespace WinCompose
 
         private void OnCheckUpdatesCommandExecuted(object parameter)
         {
-            // Says something immediately: the query is a network round trip, and
-            // a button that looks inert is one people press again.
+            // Immediate feedback: the query is a network round trip.
             UpdateStatusText = i18n.Text.CheckingUpdates;
             Updater.CheckNow();
         }
@@ -102,9 +99,8 @@ namespace WinCompose
         public Stream LicenseDocument
             => Application.GetResourceStream(new Uri("pack://application:,,,/res/copying.html")).Stream;
 
-        // Rendered as plain text rather than through a WebBrowser: that control
-        // is an HwndHost, so it paints over neighbouring WPF content and ignores
-        // the surrounding ScrollViewer's clipping.
+        // Plain text, not a WebBrowser: that is an HwndHost, which paints over
+        // WPF content and ignores ScrollViewer clipping.
         public string AuthorsText => HtmlToText(AuthorsDocument);
 
         public string LicenseText => HtmlToText(LicenseDocument);
@@ -142,19 +138,17 @@ namespace WinCompose
 
         public string Version => Settings.Version;
 
-        // This fork's own page, not the original project's site.
         private static void OnOpenWebsiteCommandExecuted(object parameter)
             => System.Diagnostics.Process.Start("https://www.polykybd.org/software/wincompose/");
 
-        // Bugs in this fork belong in this fork's tracker; the original project
-        // is no longer actively developed and should not receive our reports.
+        // Fork bugs go to the fork's tracker, not upstream.
         private static void OnReportBugCommandExecuted(object parameter)
             => System.Diagnostics.Process.Start("https://github.com/thpoll83/wincompose/issues/new");
 
         private static void OnOpenUpstreamCommandExecuted(object parameter)
             => System.Diagnostics.Process.Start("https://github.com/samhocevar/wincompose");
 
-        // Donations go to the original author, whose work this all is.
+        // Donations go to the original author.
         private static void OnOpenDonateCommandExecuted(object parameter)
             => System.Diagnostics.Process.Start("http://wincompose.info/donate/");
 
@@ -174,8 +168,7 @@ namespace WinCompose
                 var file = Logging.FilePath;
                 if (File.Exists(file))
                 {
-                    // No space after the comma: Explorer treats "/select, x"
-                    // as two arguments and silently opens Documents instead.
+                    // No space after the comma, or Explorer opens Documents.
                     System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{file}\"");
                 }
                 else

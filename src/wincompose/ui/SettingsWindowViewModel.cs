@@ -34,8 +34,7 @@ namespace WinCompose
             m_close_command = new DelegateCommand(OnCloseCommandExecuted);
             m_edit_command = new DelegateCommand(OnEditCommandExecuted);
             m_selected_language = Settings.Language.Value;
-            // An empty value means System, and the combo box would otherwise
-            // show nothing selected on every config that never chose a theme.
+            // Empty means System; otherwise the combo box shows no selection.
             m_theme_mode = Settings.ThemeMode.Value == ""
                          ? Settings.SYSTEM_THEME : Settings.ThemeMode.Value;
             m_close_button_text = Text.Close;

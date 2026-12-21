@@ -55,7 +55,6 @@ namespace WinCompose
                 if (DataContext == null)
                 {
                     DataContext = new RootViewModel();
-                    // Reopening should not silently discard what was typed.
                     if (!string.IsNullOrEmpty(m_saved_search))
                         m_view_model.SearchText = m_saved_search;
                 }
@@ -65,9 +64,7 @@ namespace WinCompose
             {
                 m_saved_search = m_view_model?.SearchText ?? "";
                 DataContext = null;
-                // Collecting here is the whole point: the view models are
-                // unreachable now but still on the heap, so an uncollected
-                // reading would report the release as having freed nothing.
+                // Collect, or the released view models still count as heap.
                 MemoryReport.Report("sequence window hidden", collect: true);
             }
         }

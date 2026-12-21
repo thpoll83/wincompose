@@ -240,8 +240,7 @@ namespace WinCompose
                 using (Bitmap bitmap = Properties.Resources.KeyEmpty)
                 using (Graphics canvas = Graphics.FromImage(bitmap))
                 {
-                    // The legend is the dark diamond in both states; composing
-                    // lights one quarter of it and walks that quarter clockwise.
+                    // Composing lights one quarter of the diamond and turns it clockwise.
                     canvas.DrawImage(Properties.Resources.DecalActive, 0, 0);
                     if (is_composing)
                         canvas.DrawImage(SpinDecal(frame), 0, 0);
@@ -284,28 +283,20 @@ namespace WinCompose
 
         private void UpdateNotificationIcon(object o, EventArgs e)
         {
-            // The animation has to advance whether or not anything marked the
-            // icon dirty, so this part runs on every tick. It is a clock read
-            // and an int compare; the dirty-gated work below is unaffected.
+            // The animation advances on every tick, dirty or not.
             UpdateSpinClock();
             var index = CurrentIconIndex;
             if (index != m_icon_index)
             {
                 m_icon_index = index;
-                // Assigning Icon is one Shell_NotifyIcon NIM_MODIFY (see
-                // TaskbarIcon.Icon in wpf-notifyicon) -- NOT a delete and
-                // re-add, so it neither moves the icon nor makes it flicker,
-                // and animating through it is what that call is for. Still
-                // only assign on a real change: this event is the WPF render
-                // loop, which runs far faster than the animation.
+                // Assigning Icon is one NIM_MODIFY (no flicker). Assign only on
+                // a change: this is the WPF render loop, far faster than the frames.
                 Icon = GetIcon(index);
             }
 
             if (m_dirty.Get())
             {
-                // Only assign on an actual change: this runs on every dirty
-                // tick, and each assignment makes the tray icon be removed and
-                // re-added.
+                // A Visibility change creates or removes the tray icon.
                 var wanted = Settings.DisableIcon.Value ? Visibility.Collapsed
                                                         : Visibility.Visible;
                 if (Visibility != wanted)
@@ -324,8 +315,6 @@ namespace WinCompose
             {
                 if (value == m_current_tooltip) return;
                 m_current_tooltip = value;
-                // The name must match the property exactly; WPF compares it
-                // ordinally, so a case mismatch silently drops the update.
                 OnPropertyChanged(nameof(CurrentToolTip));
             }
         }
