@@ -296,8 +296,7 @@ namespace WinCompose
 
             if (m_dirty.Get())
             {
-                // Assign only on a change: each assignment removes and re-adds
-                // the tray icon.
+                // A Visibility change creates or removes the tray icon.
                 var wanted = Settings.DisableIcon.Value ? Visibility.Collapsed
                                                         : Visibility.Visible;
                 if (Visibility != wanted)

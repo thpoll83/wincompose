@@ -37,8 +37,8 @@ namespace WinCompose
             m_openlogfolder_command = new DelegateCommand(OnOpenLogFolderCommandExecuted);
             m_checkupdates_command = new DelegateCommand(OnCheckUpdatesCommandExecuted);
 
-            // Never unsubscribed: the settings window is a cached singleton, so
-            // this view model lives as long as the process.
+            // Never unsubscribed: SettingsWindow and AboutBox are cached and hide
+            // instead of closing, so this view model lives as long as the process.
             Updater.Checked += OnUpdaterChecked;
         }
 

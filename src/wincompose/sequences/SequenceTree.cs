@@ -119,7 +119,7 @@ public class SequenceTree : SequenceNode
             if (k == null)
             {
                 // Info: X.org rules use keysyms with no Windows equivalent, so
-                // this is expected for dozens of sequences.
+                // this is expected. Logged once per key name.
                 if (m_invalid_keys.Add(keysyms[i]))
                     Logger.Info($"Unknown key name <{keysyms[i]}>, ignoring sequence");
                 return; // Unknown key name! Better bail out
@@ -275,7 +275,7 @@ public class SequenceNode
 
         // Check if the sequence exists in our tree
         SequenceNode subtree = GetSubtree(sequence, flags);
-        // Read once: Clear() can null it from the UI thread. See m_children.
+        // Read the field once. See the note on m_children.
         var results = subtree?.m_results;
         if (results != null && results.Count > 0)
             return results[0].Result;
